@@ -1,13 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
-import { WHATSAPP_QUOTE_LINK } from '../../lib/contact';
+import { motion, useReducedMotion } from 'motion/react';
 import { chatGptImage } from './constants';
 
-// Full-bleed hero: the active slide fills the background with its story on
-// the left; round thumbnails of every slide sit on a vertical arc to the
-// right. Changing slide glides the circles along the arc and opens the new
+// Full-bleed photo hero with no text over the picture: round thumbnails of
+// every slide sit on a vertical arc to the right. Changing slide glides the circles along the arc and opens the new
 // background as an expanding circle from the active thumbnail.
 
 interface Slide {
@@ -97,7 +93,7 @@ const SLIDES: Slide[] = [
 ];
 
 
-const AUTOPLAY_MS = 7000;
+const AUTOPLAY_MS = 6500;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 // Circle layout along a right-hand arc: the active circle sits at the arc's
@@ -124,7 +120,6 @@ function offsetFrom(index: number, active: number, count: number) {
 }
 
 export default function HeroCarousel() {
-  const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const [active, setActive] = useState(0);
   const [previous, setPrevious] = useState<number | null>(null);
@@ -204,7 +199,7 @@ export default function HeroCarousel() {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="relative w-full overflow-hidden bg-[#0b1b33] text-white min-h-[680px] lg:min-h-[640px] lg:h-[calc(100svh-108px)] xl:h-[calc(100svh-156px)] lg:max-h-[880px]"
+      className="relative w-full overflow-hidden bg-[#0b1b33] text-white h-[78svh] min-h-[520px] max-h-[760px] lg:min-h-[640px] lg:h-[calc(100svh-108px)] xl:h-[calc(100svh-156px)] lg:max-h-[880px]"
     >
       {/* Background: previous slide stays underneath while the new one opens as an expanding circle */}
       {previous !== null && (
@@ -230,79 +225,16 @@ export default function HeroCarousel() {
         <img src={slide.image} alt="" aria-hidden className="w-full h-full object-cover brightness-110 saturate-[1.08]" style={{ objectPosition: slide.focus }} />
       </motion.div>
 
-      {/* Light legibility washes — kept behind the copy only, so the photo stays bright */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#061328]/70 via-[#061328]/25 via-45% to-transparent to-65%" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#061328]/45 via-transparent via-35% to-transparent" />
-      {/* Phones/tablets: copy spans the full width, so add a light even tint for legibility */}
-      <div className="absolute inset-0 bg-[#061328]/35 lg:hidden" />
-
       <div className="relative z-10 h-full max-w-7xl mx-auto px-5 sm:px-6 md:px-8 flex flex-col justify-end lg:justify-center pt-14 pb-8 lg:py-0">
-        {/* Story */}
-        <div className="lg:w-[52%] xl:w-[50%] lg:pt-24" aria-live="polite">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={slide.id}
-              initial="hidden"
-              animate="show"
-              exit="exit"
-              variants={{
-                hidden: {},
-                show: { transition: { staggerChildren: 0.1, delayChildren: 0.25 } },
-                exit: { transition: { staggerChildren: 0.04, staggerDirection: -1 } },
-              }}
-            >
-              {[
-                <span
-                  key="pill"
-                  className="inline-flex items-center gap-3 rounded-full border border-white/30 bg-white/10 backdrop-blur-md pl-1.5 pr-5 py-1.5 text-sm sm:text-[15px]"
-                >
-                  <span className="rounded-full bg-white text-[#0b1b33] px-3.5 py-1 text-xs sm:text-sm font-headline font-bold">Featured</span>
-                  {slide.eyebrow}
-                </span>,
-                <h1
-                  key="h"
-                  className="mt-6 text-[32px] min-[400px]:text-4xl sm:text-5xl xl:text-[58px] font-headline font-extrabold leading-[1.08] tracking-tight [text-shadow:0_2px_20px_rgba(0,0,0,0.5)]"
-                >
-                  {slide.heading}
-                </h1>,
-                <p key="d" className="mt-5 max-w-xl text-[15px] sm:text-lg text-white leading-relaxed [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
-                  {slide.description}
-                </p>,
-                <div key="c" className="mt-8 flex flex-wrap items-center gap-3">
-                  <button
-                    onClick={() => navigate(slide.to)}
-                    className="group inline-flex items-center gap-2.5 h-12 sm:h-[52px] pl-6 pr-5 rounded-full border border-white/40 bg-white/10 backdrop-blur-md text-white font-headline font-semibold text-sm sm:text-base hover:bg-white hover:text-[#0b1b33] transition-colors cursor-pointer"
-                  >
-                    {slide.cta}
-                    <ArrowUpRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </button>
-                  <a
-                    href={WHATSAPP_QUOTE_LINK}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 h-12 sm:h-[52px] px-6 rounded-full bg-brand-green text-white font-headline font-bold text-sm tracking-wide hover:bg-brand-green-dark transition-colors"
-                  >
-                    GET A QUOTE
-                  </a>
-                </div>,
-              ].map((child) => (
-                <motion.div
-                  key={child.key}
-                  variants={{
-                    hidden: { opacity: 0, y: 26, filter: 'blur(10px)' },
-                    show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: EASE } },
-                    exit: { opacity: 0, y: -14, filter: 'blur(6px)', transition: { duration: 0.3, ease: 'easeIn' } },
-                  }}
-                >
-                  {child}
-                </motion.div>
-              ))}
-            </motion.div>
-          </AnimatePresence>
+        {/* No text over the photo (client request). The heading stays in the page for
+            search engines and screen readers only. */}
+        <div className="sr-only" aria-live="polite">
+          <h1>{slide.heading}</h1>
+          <p>{slide.description}</p>
         </div>
 
-        {/* Mobile / tablet: circles in a row under the copy */}
-        <div className="lg:hidden mt-9 -mx-5 sm:-mx-6 px-5 sm:px-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {/* Mobile / tablet: circles in a row along the bottom */}
+        <div className="lg:hidden -mx-5 sm:-mx-6 px-5 sm:px-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <ul className="flex items-center gap-3 min-w-max pb-1" aria-label="Highlights">
             {SLIDES.map((s, i) => (
               <li key={s.id}>
@@ -341,17 +273,6 @@ export default function HeroCarousel() {
               animate={{ x, y, scale: isActive ? ACTIVE_SCALE : 1, opacity: visible ? 1 : 0, zIndex: isActive ? 3 : 2 - Math.abs(off) }}
               transition={spring}
             >
-              {/* Label beside each upcoming circle */}
-              <motion.span
-                className="absolute right-full top-1/2 -translate-y-1/2 mr-4 text-right whitespace-nowrap pointer-events-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)]"
-                initial={false}
-                animate={{ opacity: isActive || !visible ? 0 : 1, x: isActive ? 12 : 0 }}
-                transition={{ duration: 0.5, ease: EASE }}
-              >
-                <span className="block text-base xl:text-lg font-headline font-extrabold italic leading-tight">{s.title}</span>
-                <span className="block text-[13px] text-white/85">{s.eyebrow}</span>
-              </motion.span>
-
               <button
                 onClick={() => go(i)}
                 tabIndex={visible ? 0 : -1}
