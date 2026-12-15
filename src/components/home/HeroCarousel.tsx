@@ -209,7 +209,7 @@ export default function HeroCarousel() {
       {/* Background: previous slide stays underneath while the new one opens as an expanding circle */}
       {previous !== null && (
         <div className="absolute inset-0">
-          <img src={SLIDES[previous].image} alt="" aria-hidden className="w-full h-full object-cover" style={{ objectPosition: SLIDES[previous].focus }} />
+          <img src={SLIDES[previous].image} alt="" aria-hidden className="w-full h-full object-cover brightness-110 saturate-[1.08]" style={{ objectPosition: SLIDES[previous].focus }} />
         </div>
       )}
       <motion.div
@@ -227,12 +227,14 @@ export default function HeroCarousel() {
         }}
         onAnimationComplete={() => setPrevious(null)}
       >
-        <img src={slide.image} alt="" aria-hidden className="w-full h-full object-cover" style={{ objectPosition: slide.focus }} />
+        <img src={slide.image} alt="" aria-hidden className="w-full h-full object-cover brightness-110 saturate-[1.08]" style={{ objectPosition: slide.focus }} />
       </motion.div>
 
-      {/* Legibility washes */}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#061328]/90 via-[#061328]/55 to-[#061328]/15" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#061328]/80 via-transparent to-[#061328]/25" />
+      {/* Light legibility washes — kept behind the copy only, so the photo stays bright */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#061328]/70 via-[#061328]/25 via-45% to-transparent to-65%" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#061328]/45 via-transparent via-35% to-transparent" />
+      {/* Phones/tablets: copy spans the full width, so add a light even tint for legibility */}
+      <div className="absolute inset-0 bg-[#061328]/35 lg:hidden" />
 
       <div className="relative z-10 h-full max-w-7xl mx-auto px-5 sm:px-6 md:px-8 flex flex-col justify-end lg:justify-center pt-14 pb-8 lg:py-0">
         {/* Story */}
@@ -259,11 +261,11 @@ export default function HeroCarousel() {
                 </span>,
                 <h1
                   key="h"
-                  className="mt-6 text-[32px] min-[400px]:text-4xl sm:text-5xl xl:text-[58px] font-headline font-extrabold leading-[1.08] tracking-tight drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)]"
+                  className="mt-6 text-[32px] min-[400px]:text-4xl sm:text-5xl xl:text-[58px] font-headline font-extrabold leading-[1.08] tracking-tight [text-shadow:0_2px_20px_rgba(0,0,0,0.5)]"
                 >
                   {slide.heading}
                 </h1>,
-                <p key="d" className="mt-5 max-w-xl text-[15px] sm:text-lg text-white/90 leading-relaxed">
+                <p key="d" className="mt-5 max-w-xl text-[15px] sm:text-lg text-white leading-relaxed [text-shadow:0_1px_12px_rgba(0,0,0,0.55)]">
                   {slide.description}
                 </p>,
                 <div key="c" className="mt-8 flex flex-wrap items-center gap-3">
